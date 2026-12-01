@@ -1,111 +1,115 @@
+﻿@import "tailwindcss";
+@import "@copilotkit/react-ui/styles.css";
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  font-optical-sizing: auto;
+  font-weight: 400;
 }
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; height: 100%; min-width: 320px; margin: 0; }
+body { min-height: 100%; }
+button { font: inherit; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
+.chat-shell {
+  --page: #101110;
+  --header: rgba(16,17,16,.84);
+  --text: #e9e8e5;
+  --muted: #92948b;
+  --line: rgba(255,255,255,.085);
+  --accent: #b4e28a;
+  --accent-ink: #171912;
+  --control: rgba(255,255,255,.035);
+  --control-hover: rgba(255,255,255,.08);
+  --bubble: #242622;
+  --composer: #1b1c19;
+  --scroll-thumb: rgba(255,255,255,.14);
+  color: var(--text);
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 44%, rgba(124,152,99,.055), transparent 56%), var(--page);
+  transition: background-color .25s, color .25s;
+  color-scheme: dark;
 }
-
-body {
-  margin: 0;
+.chat-shell[data-theme="light"] {
+  --page: #f7f8f4;
+  --header: rgba(255,255,255,.86);
+  --text: #252820;
+  --muted: #71766a;
+  --line: rgba(35,42,28,.11);
+  --accent: #527c35;
+  --accent-ink: #fff;
+  --control: rgba(36,45,27,.035);
+  --control-hover: rgba(36,45,27,.075);
+  --bubble: #e9eee3;
+  --composer: #fff;
+  --scroll-thumb: rgba(35,42,28,.2);
+  background: radial-gradient(ellipse at 50% 42%, rgba(158,190,129,.16), transparent 58%), var(--page);
+  color-scheme: light;
 }
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.chat-header { height: 66px; flex: 0 0 66px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(18px,3.5vw,52px); border-bottom: 1px solid var(--line); background: var(--header); backdrop-filter: blur(16px); }
+.brand, .header-actions, .connection-status, .new-chat-button, .theme-toggle { display: flex; align-items: center; }
+.brand { gap: 10px; color: var(--text); text-decoration: none; font-size: 14px; font-weight: 650; letter-spacing: -.02em; }
+.brand-mark { display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--accent) 11%, transparent); color: var(--accent); }
+.brand-mark svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.brand-divider { width: 1px; height: 17px; margin: 0 2px 0 4px; background: var(--line); }
+.brand-subtitle { color: var(--muted); font-size: 12px; font-weight: 450; letter-spacing: 0; }
+.header-actions { gap: 12px; }
+.connection-status { gap: 8px; color: var(--muted); font-size: 12px; margin-right: 6px; }
+.connection-status > span { width: 7px; height: 7px; border-radius: 50%; background: #77ad55; box-shadow: 0 0 10px rgba(119,173,85,.35); }
+.new-chat-button, .theme-toggle { justify-content: center; height: 36px; color: var(--text); border: 1px solid var(--line); background: var(--control); cursor: pointer; transition: background .18s, border-color .18s, transform .18s; }
+.new-chat-button { gap: 8px; padding: 0 12px; border-radius: 10px; font-size: 12px; }
+.theme-toggle { width: 36px; border-radius: 10px; }
+.theme-toggle svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.history-control { position: relative; }
+.history-menu { position: absolute; z-index: 30; top: calc(100% + 12px); right: -154px; display: flex; width: min(360px, calc(100vw - 28px)); height: min(520px, calc(100dvh - 150px)); min-height: 170px; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--composer); color: var(--text); box-shadow: 0 18px 56px rgba(0,0,0,.24); animation: history-menu-in .16s ease-out; }
+.history-menu-heading { display: flex; align-items: center; justify-content: space-between; padding: 17px 17px 13px; border-bottom: 1px solid var(--line); }
+.history-title { margin: 0; color: var(--text); font-size: 13px; font-weight: 650; }
+.history-caption { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.history-count { display: grid; min-width: 25px; height: 25px; padding: 0 7px; place-items: center; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11px; }
+.history-list { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; touch-action: pan-y; padding: 7px; }
+.history-empty { padding: 24px 18px; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
+.history-item { display: flex; width: 100%; align-items: center; gap: 11px; padding: 11px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); text-align: left; cursor: pointer; transition: background .15s; }
+.history-item:hover, .history-item.is-active { background: var(--control-hover); }
+.history-item-icon { display: grid; width: 31px; height: 31px; flex: 0 0 31px; place-items: center; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); }
+.history-item-icon svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.history-item-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
+.history-item-name { overflow: hidden; color: var(--text); font-size: 12px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.history-item-date { color: var(--muted); font-size: 10px; }
+.history-active-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--accent); }
+@keyframes history-menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.new-chat-button:hover, .theme-toggle:hover { background: var(--control-hover); border-color: color-mix(in srgb, var(--text) 20%, transparent); transform: translateY(-1px); }
+.new-chat-button > svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.chat-workspace { display: flex; flex: 1; min-height: 0; justify-content: center; }
+.agent-chat { display: flex; width: min(100%,920px); min-height: 0; flex-direction: column; padding: 12px clamp(14px,4vw,48px) 22px; }
+.agent-chat-ui, .copilotKitChat { display: flex !important; flex: 1 !important; min-height: 0 !important; flex-direction: column !important; background: transparent !important; color: var(--text) !important; }
+.copilotKitMessages { flex: 1 !important; overflow-y: auto !important; padding: 24px 0 !important; background: transparent !important; color: var(--text) !important; scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+.copilotKitUserMessage { max-width: min(78%,660px) !important; padding: 12px 16px !important; border: 1px solid var(--line) !important; border-radius: 18px 18px 5px 18px !important; background: var(--bubble) !important; color: var(--text) !important; font-size: 14px !important; line-height: 1.65 !important; }
+.copilotKitAssistantMessage { max-width: 100% !important; padding: 8px 0 !important; background: transparent !important; color: var(--text) !important; font-size: 14px !important; line-height: 1.75 !important; }
+.copilotKitInput { margin: 10px 0 0 !important; padding: 15px 17px !important; border: 1px solid var(--line) !important; border-radius: 16px !important; background: var(--composer) !important; color: var(--text) !important; box-shadow: 0 12px 40px rgba(30,38,23,.09); font-size: 14px !important; transition: border-color .2s, box-shadow .2s, background .25s; }
+.copilotKitInput:focus-within { border-color: color-mix(in srgb, var(--accent) 52%, transparent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent), 0 12px 40px rgba(30,38,23,.09); }
+.copilotKitInput::placeholder { color: var(--muted) !important; opacity: .85; }
+.copilotKitInputControls button { border-radius: 10px !important; background: var(--accent) !important; color: var(--accent-ink) !important; transition: filter .18s, transform .18s; }
+.copilotKitInputControls button:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.chat-shell [data-copilotkit] { --background: var(--page); --foreground: var(--text); --muted: var(--bubble); --muted-foreground: var(--muted); --border: var(--line); --input: var(--composer); --primary: var(--accent); --primary-foreground: var(--accent-ink); --secondary: var(--bubble); --secondary-foreground: var(--text); --accent: var(--bubble); --accent-foreground: var(--text); --ring: color-mix(in srgb, var(--accent) 32%, transparent); --card: var(--composer); --card-foreground: var(--text); --popover: var(--composer); --popover-foreground: var(--text); }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb { border-radius: 10px; background: var(--scroll-thumb, rgba(255,255,255,.12)); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+@media (max-width: 600px) {
+  .chat-header { height: 59px; flex-basis: 59px; padding: 0 14px; }
+  .header-actions { gap: 8px; }
+  .connection-status { font-size: 0; gap: 0; margin: 0 3px; }
+  .connection-status > span { width: 8px; height: 8px; }
+  .brand-subtitle, .brand-divider { display: none; }
+  .new-chat-button { width: 36px; padding: 0; }
+  .new-chat-button > span { display: none; }
+  .agent-chat { padding: 8px 12px 14px; }
+  .history-menu { right: -88px; height: calc(100dvh - 125px); }
 }
