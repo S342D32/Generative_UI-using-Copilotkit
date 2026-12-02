@@ -1,16 +1,17 @@
 import os
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
+
+from ag_ui_langgraph import add_langgraph_fastapi_endpoint
+from agent.tools import get_sales_chart, get_weather
+from copilotkit import CopilotKitMiddleware, LangGraphAGUIAgent
+from deepagents import create_deep_agent
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from langchain_openai import ChatOpenAI
-from deepagents import create_deep_agent
-from copilotkit import CopilotKitMiddleware, LangGraphAGUIAgent
-from ag_ui_langgraph import add_langgraph_fastapi_endpoint
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg.conninfo import make_conninfo
-from agent.tools import get_sales_chart, get_weather
 
 load_dotenv()
 
@@ -94,14 +95,17 @@ async def lifespan(app: FastAPI):
             state = await agent.aget_state({"configurable": {"thread_id": thread_id}})
             messages = []
             for index, message in enumerate((state.values or {}).get("messages", [])):
-                role = {"human": "user", "ai": "assistant"}.get(getattr(message, "type", ""))
+                role = {"human": "user", "ai": "assistant"}.get(
+                    getattr(message, "type", "")
+                )
                 if not role:
                     continue
 
                 content = getattr(message, "content", "")
                 if isinstance(content, list):
                     content = "\n".join(
-                        part["text"] for part in content
+                        part["text"]
+                        for part in content
                         if isinstance(part, dict) and isinstance(part.get("text"), str)
                     )
                 elif not isinstance(content, str):
@@ -109,11 +113,15 @@ async def lifespan(app: FastAPI):
                 if not content.strip():
                     continue
 
-                messages.append({
-                    "id": str(getattr(message, "id", None) or f"{thread_id}-{index}"),
-                    "role": role,
-                    "content": content,
-                })
+                messages.append(
+                    {
+                        "id": str(
+                            getattr(message, "id", None) or f"{thread_id}-{index}"
+                        ),
+                        "role": role,
+                        "content": content,
+                    }
+                )
             return {"messages": messages}
 
         yield
@@ -122,9 +130,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["https://generative-ui-using-copilotkit.onrender.com"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
