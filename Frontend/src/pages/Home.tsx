@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAgentActions } from '../components/agent/useAgentActions'
 import AgentPanel from '../components/layout/AgentPanel'
 import type { Thread } from '../hooks/useThreadHistory'
@@ -23,6 +23,25 @@ export default function Home({ threads, activeThreadId, onNewChat, onSubmitMessa
   useAgentActions()
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const historyControlRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!historyOpen) return
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (event.target instanceof Node && !historyControlRef.current?.contains(event.target)) {
+        setHistoryOpen(false)
+      }
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setHistoryOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePointer)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [historyOpen])
 
   function toggleTheme() {
     const nextTheme = theme === 'dark' ? 'light' : 'dark'
@@ -47,7 +66,7 @@ export default function Home({ threads, activeThreadId, onNewChat, onSubmitMessa
         </a>
         <div className="header-actions">
           <span className="connection-status"><span /> Agent ready</span>
-          <div className="history-control">
+          <div className="history-control" ref={historyControlRef}>
             <button
               className="theme-toggle"
               onClick={() => setHistoryOpen(open => !open)}
@@ -116,7 +135,11 @@ export default function Home({ threads, activeThreadId, onNewChat, onSubmitMessa
         </div>
       </header>
       <section className="chat-workspace" aria-label="Chat with GenUI agent">
-        <AgentPanel onSubmitMessage={onSubmitMessage} />
+        <AgentPanel
+          onSubmitMessage={onSubmitMessage}
+          threadId={activeThreadId}
+          shouldLoadHistory={threads.some(thread => thread.id === activeThreadId)}
+        />
       </section>
     </main>
   )

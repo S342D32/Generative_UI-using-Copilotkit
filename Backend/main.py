@@ -10,7 +10,7 @@ from copilotkit import CopilotKitMiddleware, LangGraphAGUIAgent
 from ag_ui_langgraph import add_langgraph_fastapi_endpoint
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg.conninfo import make_conninfo
-from agent.tools import get_weather
+from agent.tools import get_sales_chart, get_weather
 
 load_dotenv()
 
@@ -59,9 +59,13 @@ async def lifespan(app: FastAPI):
         await checkpointer.setup()
         agent = create_deep_agent(
             model=llm,
-            tools=[get_weather],
+            tools=[get_weather, get_sales_chart],
             middleware=[CopilotKitMiddleware()],
-            system_prompt="You are a helpful assistant. When asked about weather, use the get_weather tool.",
+            system_prompt=(
+                "You are a helpful assistant. "
+                "Use get_weather for weather questions. "
+                "Use get_sales_chart when the user asks for a sales graph or chart."
+            ),
             checkpointer=checkpointer,
         )
 
@@ -84,6 +88,33 @@ async def lifespan(app: FastAPI):
                 if thread_id:
                     thread_ids.add(str(thread_id))
             return {"threadIds": sorted(thread_ids)}
+
+        @app.get("/threads/{thread_id}/messages")
+        async def get_thread_messages(thread_id: str):
+            state = await agent.aget_state({"configurable": {"thread_id": thread_id}})
+            messages = []
+            for index, message in enumerate((state.values or {}).get("messages", [])):
+                role = {"human": "user", "ai": "assistant"}.get(getattr(message, "type", ""))
+                if not role:
+                    continue
+
+                content = getattr(message, "content", "")
+                if isinstance(content, list):
+                    content = "\n".join(
+                        part["text"] for part in content
+                        if isinstance(part, dict) and isinstance(part.get("text"), str)
+                    )
+                elif not isinstance(content, str):
+                    content = str(content)
+                if not content.strip():
+                    continue
+
+                messages.append({
+                    "id": str(getattr(message, "id", None) or f"{thread_id}-{index}"),
+                    "role": role,
+                    "content": content,
+                })
+            return {"messages": messages}
 
         yield
 

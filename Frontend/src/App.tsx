@@ -1,13 +1,14 @@
 ﻿import { CopilotKit } from '@copilotkit/react-core'
 import { HttpAgent } from '@ag-ui/client'
+import { useMemo } from 'react'
 import { useThreadHistory } from './hooks/useThreadHistory'
 import Home from './pages/Home'
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL.replace(/\/$/, '')
-const sampleAgent = new HttpAgent({ url: BACKEND_URL })
+const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000').replace(/\/$/, '')
 
 export default function App() {
   const { threads, activeThreadId, createThread, saveActiveConversation, selectThread } = useThreadHistory()
+  const sampleAgent = useMemo(() => new HttpAgent({ url: BACKEND_URL }), [activeThreadId])
 
   return (
     <CopilotKit
