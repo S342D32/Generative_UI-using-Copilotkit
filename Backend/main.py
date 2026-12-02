@@ -74,6 +74,17 @@ async def lifespan(app: FastAPI):
             ),
             path="/",
         )
+
+        @app.get("/threads")
+        async def list_checkpoint_threads():
+            thread_ids: set[str] = set()
+            async for checkpoint in checkpointer.alist(None, limit=10000):
+                configurable = (checkpoint.config or {}).get("configurable", {})
+                thread_id = configurable.get("thread_id")
+                if thread_id:
+                    thread_ids.add(str(thread_id))
+            return {"threadIds": sorted(thread_ids)}
+
         yield
 
 
